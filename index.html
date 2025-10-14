@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TapTap!</title>
+    <meta name="theme-color" content="#667eea">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Светлая тема */
+        body.light-theme {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        body.light-theme .container {
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        body.light-theme .click-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        body.light-theme .theme-btn, 
+        body.light-theme .reset-btn {
+            background: #333;
+            color: white;
+        }
+
+        /* Темная тема */
+        body.dark-theme {
+            background-color: #1a1a1a;
+            color: #fff;
+        }
+
+        body.dark-theme .container {
+            background: #2d2d2d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        body.dark-theme .click-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        body.dark-theme .theme-btn,
+        body.dark-theme .reset-btn {
+            background: #fff;
+            color: #333;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .counter {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 30px 0;
+        }
+
+        .click-btn {
+            font-size: 1.5em;
+            padding: 20px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px 0;
+            font-weight: bold;
+            transition: transform 0.1s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            touch-action: manipulation;
+        }
+
+        .click-btn:active {
+            transform: scale(0.95);
+        }
+
+        .theme-btn, .reset-btn {
+            position: fixed;
+            left: 20px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .theme-btn {
+            bottom: 120px;
+        }
+
+        .reset-btn {
+            bottom: 70px;
+        }
+
+        .developer-link {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: inherit;
+            text-decoration: none;
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+
+        .stats {
+            margin-top: 20px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <div class="container">
+        <h1 class="title">TapTap!</h1>
+        <div class="counter" id="counter">0</div>
+        <button class="click-btn" id="clickBtn">Нажать</button>
+        
+        <div class="stats">
+            <p>Ваш рекорд: <span id="highScore">0</span></p>
+        </div>
+    </div>
+
+    <button class="theme-btn" id="themeBtn">🌙 Тёмная</button>
+    <button class="reset-btn" id="resetBtn">🔄 Сбросить</button>
+    
+    <a href="https://t.me/dani4vibe" class="developer-link">
+        канал разработчика
+    </a>
+
+    <script>
+        const counterElement = document.getElementById('counter');
+        const clickBtn = document.getElementById('clickBtn');
+        const themeBtn = document.getElementById('themeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const highScoreElement = document.getElementById('highScore');
+        const body = document.body;
+
+        let clickCount = parseInt(localStorage.getItem('tapTapClicks')) || 0;
+        let highScore = parseInt(localStorage.getItem('tapTapHighScore')) || 0;
+        let isDarkTheme = localStorage.getItem('tapTapDarkTheme') === 'true';
+
+        function initTheme() {
+            if (isDarkTheme) {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                themeBtn.textContent = '☀️ Светлая';
+            } else {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                themeBtn.textContent = '🌙 Тёмная';
+            }
+        }
+
+        function updateCounter() {
+            counterElement.textContent = clickCount;
+            highScoreElement.textContent = highScore;
+            counterElement.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                counterElement.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        clickBtn.addEventListener('click', function() {
+            clickCount++;
+            
+            // Вибрация для мобильных
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            if (clickCount > highScore) {
+                highScore = clickCount;
+                localStorage.setItem('tapTapHighScore', highScore);
+            }
+            
+            localStorage.setItem('tapTapClicks', clickCount);
+            updateCounter();
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 100);
+        });
+
+        themeBtn.addEventListener('click', function() {
+            isDarkTheme = !isDarkTheme;
+            localStorage.setItem('tapTapDarkTheme', isDarkTheme);
+            initTheme();
+        });
+
+        resetBtn.addEventListener('click', function() {
+            if (confirm('Вы уверены, что хотите сбросить счетчик?')) {
+                clickCount = 0;
+                localStorage.setItem('tapTapClicks', clickCount);
+                updateCounter();
+            }
+        });
+
+        // Запуск при загрузке
+        initTheme();
+        updateCounter();
+    </script>
+</body>
+</html>
